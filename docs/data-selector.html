@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UPRN lookup data selector</title>
+  <style>
+    body { font: 1rem/1.5 system-ui, sans-serif; max-width: 55rem; margin: 2rem auto; padding: 0 1rem; color: #17212b; }
+    fieldset { border: 1px solid #8a9aa6; margin: 1rem 0; padding: 1rem; }
+    label { display: block; margin: 0.6rem 0 0.2rem; }
+    select { font: inherit; padding: 0.5rem; }
+    code, pre { background: #edf2f5; padding: 0.2rem; }
+    pre { overflow-x: auto; padding: 1rem; }
+    .warning { border-left: 4px solid #ac6800; padding-left: 1rem; }
+  </style>
+  <script src="data-selector.js" defer></script>
+</head>
+<body>
+  <h1>Choose UPRN lookup data</h1>
+  <p>Select the lookup data you want and run the generated commands in the repository.
+     The commands download the selected sources and build a local database.
+     This page does not upload data or run commands.</p>
+  <p>Check source licences and coverage before reuse. Large national builds need
+     substantial disk space. See the <a href="../README.md">workflow and source notes</a>.</p>
+  <form id="selector">
+    <div id="sources"></div>
+    <p class="warning">Price Paid and INSPIRE results require the transaction-to-UPRN
+       source. INSPIRE relationships through a shared transaction are candidates, not
+       confirmed matches.</p>
+    <label for="format">Database format</label>
+    <select id="format">
+      <option value="sqlite">SQLite</option>
+      <option value="duckdb">DuckDB (requires the optional Python package)</option>
+    </select>
+    <p id="epc-note" class="warning" hidden>EPC requires a publisher API token.
+       See the <a href="../README.md#epc-access">EPC access instructions</a>.</p>
+    <div id="price-terms" class="warning" hidden>
+      <label><input id="accept-price-terms" type="checkbox">
+        I have read and agree to the
+        <a href="https://www.gov.uk/government/statistical-data-sets/price-paid-data-downloads#using-or-publishing-our-price-paid-data">Price Paid Data download terms</a>.
+      </label>
+      <p>Downloading this data signifies agreement to those terms.</p>
+    </div>
+  </form>
+  <h2>Build and query</h2>
+  <p>Run these commands from the repository directory. The sources and build
+     commands are also documented in the README.</p>
+  <pre id="commands" aria-live="polite"></pre>
+  <noscript>JavaScript is required to generate commands.</noscript>
+</body>
+</html>
