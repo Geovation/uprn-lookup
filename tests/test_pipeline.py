@@ -3,7 +3,9 @@ import hashlib
 import importlib.util
 import io
 import json
+from contextlib import closing
 from pathlib import Path
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -131,6 +133,18 @@ class PipelineTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "already exists"):
             self.build()
         self.assertEqual(uprn_lookup.lookup(output, "1001")["transactions"][0]["transaction_id"], "{sale}")
+
+    def test_build_does_not_store_absolute_source_paths(self):
+        source = self.source("hmlr_uprn", [["{sale}", "1001"]])
+        self.entries[0]["path"] = str(source.resolve())
+        output = self.root / "lookup.sqlite"
+        uprn_lookup.build_entries(
+            self.entries, self.root / "manifest-directory", output,
+        )
+        with closing(sqlite3.connect(output)) as db:
+            path = db.execute("SELECT path FROM files").fetchone()[0]
+        self.assertEqual(path, source.name)
+        self.assertFalse(Path(path).is_absolute())
 
     def test_command_line_build_and_lookup(self):
         self.source("hmlr_uprn", [["{sale}", "1001"]])

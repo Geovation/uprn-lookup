@@ -3,7 +3,8 @@
 A first-stage local pipeline for bringing public datasets together by Unique
 Property Reference Number (UPRN). Choose sources to build a local SQLite or
 DuckDB working database and query it as JSON. It does not claim complete
-coverage of all public data; ready-made databases are not published.
+coverage of all public data. A local publishing tool prepares full baseline
+snapshots as compressed, multipart GitHub Release assets.
 
 ## Getting started
 
@@ -23,7 +24,56 @@ requires agreement to the publisher's download terms.
 National data can be many gigabytes. Allow substantial space for downloads,
 extracted CSVs, databases and indexes. DuckDB builds first create a SQLite
 database and temporarily export its tables to CSV, so they need additional
-space. Full national builds have not yet been benchmarked.
+space. A full baseline build using the December 2026 OS releases, September
+2026 NSUL, May 2026 BDUK and October 2026 HMLR lookups processed 35.9 GB of
+CSV inputs. It produced an 87.95 GB SQLite database or a 24.57 GB DuckDB
+database; on the development machine, the builds took about 27 and 44 minutes
+respectively, not including downloads. These are measurements from one run,
+not resource guarantees. Peak temporary space was not measured.
+
+GitHub Release assets must each be smaller than 2 GiB, so published database
+files need to be compressed and split into parts. Users must download all
+parts and reassemble them before opening the database. The total downloads
+remain large. Snapshot builds need at least 300 GiB free disk space; the
+standard GitHub-hosted runner has only 14 GiB and cannot build these databases.
+
+## Published snapshots
+
+The planned full baseline snapshot contains OS Open UPRN, ONS NSUL, BDUK, OS
+linked identifiers, and HMLR transaction lookup tables. It excludes EPC and
+Price Paid. Source releases, input checksums, attribution, and checksums for
+both database formats are recorded in each snapshot's manifest and release
+notes. No snapshot release is available yet.
+
+Download a release's assets with the
+[GitHub CLI](https://cli.github.com/), then restore either format:
+
+```sh
+gh release download uprn-data-YYYY-MM-DD --repo Geovation/uprn-lookup --dir snapshot
+python3 scripts/restore_snapshot.py snapshot/snapshot-manifest.json sqlite --output lookup.sqlite
+# Or restore DuckDB:
+python3 scripts/restore_snapshot.py snapshot/snapshot-manifest.json duckdb --output lookup.duckdb
+```
+
+To prepare a new snapshot locally, use a machine with enough free space:
+
+```sh
+python3 -m pip install -r requirements-duckdb.txt
+python3 scripts/publish_snapshot.py --tag uprn-data-YYYY-MM-DD
+```
+
+Review `data/releases/uprn-data-YYYY-MM-DD/snapshot-manifest.json` and
+`release-notes.md`. To publish the prepared snapshot, ensure the matching
+software commit is pushed and the working tree is clean, then run:
+
+```sh
+python3 scripts/publish_snapshot.py --tag uprn-data-YYYY-MM-DD --publish
+```
+
+The source cache in `data/sources/` should be retained between snapshot runs
+to accumulate HMLR monthly lookup releases. HMLR data is not backfilled before
+the first collection. The publisher script refuses to publish a release built
+from an unpushed or different software commit.
 
 ## Commands
 
@@ -137,7 +187,9 @@ configuration if certificate verification fails.
 
 Run `python3 -m unittest discover -s tests`. DuckDB-specific tests run when
 the optional package is installed. Download tests use synthetic publisher
-responses, not full national datasets.
+responses, not full national datasets. Full-scale baseline builds and live
+lookups have also been checked; building the 2026 baseline took about 74
+minutes including downloads on the development machine.
 
 ## Supported sources
 
@@ -185,12 +237,15 @@ lookup results expose the release and checksum of each contributing file.
 ## Further open-data candidates
 
 These are candidates for future adapters, not currently selectable. All cover
-Scotland and contain UPRNs; they describe particular types of premises rather
-than every property. The Spatial Hub lists them as open data. Resource dates
-below are not the same as the catalogue's metadata-update date.
+Scotland and are linked to UPRNs; they describe particular types of premises
+rather than every property. Spatial Hub lists the care and health datasets as
+open data. The School Roll dataset's publisher metadata specifies the Open
+Government Licence and its required attribution. Resource dates below are not
+the same as the catalogue's metadata-update date.
 
 | Candidate | Potential lookup | Resource date |
 | --- | --- | --- |
+| [School Roll and Locations - Scotland](https://www.data.gov.uk/dataset/9a6f9d86-9698-4a5d-a2c8-89f3b212c52c/school-roll-and-locations-scotland) | Publicly funded school identifiers, locations and summary statistics; school UPRNs are used to source locations | March 2026 |
 | [Care homes for older people](https://data.spatialhub.scot/dataset/care_homes_for_older_people-is) | Care-home identifiers and UPRNs | February 2026 |
 | [NHS hospitals](https://data.spatialhub.scot/dataset/nhs_hospitals-is) | Hospital codes and UPRNs | August 2024 |
 | [GP practices](https://data.spatialhub.scot/dataset/gp_practices-is) | Practice codes and address-matched UPRNs | September 2020 |
@@ -198,7 +253,9 @@ below are not the same as the catalogue's metadata-update date.
 
 Confirm the current resource schema, licence details and attribution before
 implementing or publishing an adapter. Older records may no longer be current;
-address matches are not definitive.
+address matches are not definitive. A data.gov.uk search for UPRN returned
+366 entries, but many are historic ONS releases or local-authority datasets;
+it is a discovery source rather than a complete list of national open data.
 
 ## Licensing and attribution
 

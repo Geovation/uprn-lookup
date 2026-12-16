@@ -76,6 +76,7 @@ def build_entries(entries, base, output, database_format="sqlite"):
         raise ValueError("at least one source file is required")
     if output.exists():
         raise ValueError(f"output already exists: {output}")
+    base = Path(base).resolve()
     output.parent.mkdir(parents=True, exist_ok=True)
     fd, temporary_name = tempfile.mkstemp(prefix=".uprn-build-", suffix=".sqlite", dir=output.parent)
     os.close(fd)
@@ -91,13 +92,17 @@ def build_entries(entries, base, output, database_format="sqlite"):
                 if not isinstance(entry.get("release"), str) or not entry["release"].strip():
                     raise ValueError("each source needs a release")
                 path = (base / entry["path"]).resolve()
+                try:
+                    stored_path = path.relative_to(base).as_posix()
+                except ValueError:
+                    stored_path = path.name
                 digest = sha256(path)
                 expected = entry.get("sha256")
                 if expected is not None and (not isinstance(expected, str) or digest != expected.lower()):
                     raise ValueError(f"checksum mismatch for {path}")
                 file_id = db.execute(
                     "INSERT INTO files(source, release, path, sha256) VALUES (?, ?, ?, ?)",
-                    (entry["source"], entry["release"], entry["path"], digest),
+                    (entry["source"], entry["release"], stored_path, digest),
                 ).lastrowid
                 count, skipped = ingest(db, file_id, entry["source"], path)
                 print(f"{entry['source']}: {count} records, {skipped} skipped", file=sys.stderr)
