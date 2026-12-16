@@ -43,9 +43,10 @@ The planned full baseline snapshot contains OS Open UPRN, ONS NSUL, BDUK, OS
 linked identifiers, and HMLR transaction lookup tables. It excludes EPC and
 Price Paid. Source releases, input checksums, attribution, and checksums for
 both database formats are recorded in each snapshot's manifest and release
-notes. No snapshot release is available yet.
+notes. Check the [repository releases](https://github.com/Geovation/uprn-lookup/releases)
+for available snapshots.
 
-Download a release's assets with the
+When a snapshot release is available, download its assets with the
 [GitHub CLI](https://cli.github.com/), then restore either format:
 
 ```sh
