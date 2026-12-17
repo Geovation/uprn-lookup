@@ -39,18 +39,19 @@ standard GitHub-hosted runner has only 14 GiB and cannot build these databases.
 
 ## Published snapshots
 
-The planned full baseline snapshot contains OS Open UPRN, ONS NSUL, BDUK, OS
-linked identifiers, and HMLR transaction lookup tables. It excludes EPC and
-Price Paid. Source releases, input checksums, attribution, and checksums for
-both database formats are recorded in each snapshot's manifest and release
-notes. Check the [repository releases](https://github.com/Geovation/uprn-lookup/releases)
-for available snapshots.
+The [full baseline snapshot `uprn-data-2026-12-16`](https://github.com/Geovation/uprn-lookup/releases/tag/uprn-data-2026-12-16)
+contains OS Open UPRN, ONS NSUL, BDUK, OS linked identifiers, and HMLR
+transaction lookup tables. It excludes EPC and Price Paid. Source releases,
+input checksums, attribution, and checksums for both database formats are
+recorded in each snapshot's manifest and release notes. Check the
+[repository releases](https://github.com/Geovation/uprn-lookup/releases) for
+future snapshots.
 
-When a snapshot release is available, download its assets with the
-[GitHub CLI](https://cli.github.com/), then restore either format:
+Download a snapshot's assets with the [GitHub CLI](https://cli.github.com/),
+then restore either format:
 
 ```sh
-gh release download uprn-data-YYYY-MM-DD --repo Geovation/uprn-lookup --dir snapshot
+gh release download uprn-data-2026-12-16 --repo Geovation/uprn-lookup --dir snapshot
 python3 scripts/restore_snapshot.py snapshot/snapshot-manifest.json sqlite --output lookup.sqlite
 # Or restore DuckDB:
 python3 scripts/restore_snapshot.py snapshot/snapshot-manifest.json duckdb --output lookup.duckdb
